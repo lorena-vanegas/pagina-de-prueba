@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardón, noches de estrellas</title>
+<meta name="claude:search" content="Página web de demostración para una experiencia de observación de estrellas en el desierto de la Tatacoa. Se arrastra una línea para pasar del día a la noche, se comparan constelaciones con y sin líneas, se busca planetas con un telescopio y se elige una noche según la luna. Estilo fotográfico y sobrio, con imágenes 3D realistas. También: landing page, comparador antes y después, before/after slider.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<nav><div class="centro">
+  <a class="logo" href="#inicio">Cardón</a>
+  <span><a href="#cielo">El cielo</a><a href="#telescopio">Telescopio</a><a href="#noche">La noche</a><a class="ir" href="#reservar">Elegir noche</a></span>
+</div></nav>
+
+<!-- Comparador 1: el desierto de día y de noche -->
+<h1 class="solo-lector">Cardón: de día, desierto; de noche, cielo</h1>
+<div class="comparador" id="inicio">
+  <div class="capa"><img src="img/dia.jpg" alt="Carpa y telescopio en un valle desértico, de día"><div class="titulo" aria-hidden="true">De día,<br>desierto.</div></div>
+  <div class="capa encima"><img src="img/noche.jpg" alt="El mismo valle de noche, con la carpa encendida bajo la Vía Láctea"><div class="titulo" aria-hidden="true">De noche,<br>cielo.</div></div>
+  <div class="manija" data-nombre="Pasar del día a la noche"></div>
+</div>
+
+<section class="banda" id="intro"><div class="centro dos">
+  <h2>Una noche entera mirando el cielo del desierto</h2>
+  <p>Te llevamos al desierto de la Tatacoa, en el Huila, con guía, telescopio y carpa. Está tan cerca de la línea del ecuador que desde aquí se alcanzan a ver casi todas las constelaciones, las del norte y las del sur.</p>
+</div></section>
+
+<!-- Comparador 2: las constelaciones -->
+<section class="banda" id="cielo"><div class="centro">
+  <div class="dos cabeza"><h2>Lo que ves y lo que hay</h2><p id="dato" aria-live="polite"></p></div>
+  <div class="comparador" id="mapa">
+    <div class="capa"><img src="img/estrellas.jpg" alt=""><svg aria-hidden="true"></svg><span class="etq izq">A simple vista</span></div>
+    <div class="capa encima"><img src="img/estrellas.jpg" alt=""><svg aria-hidden="true"></svg><span class="etq der">Con el guía</span></div>
+    <div class="manija" data-nombre="Mostrar las líneas de la constelación"></div>
+  </div>
+  <div class="botones" id="cuales"></div>
+</div></section>
+
+<!-- Telescopio -->
+<section id="telescopio">
+  <div class="banda sin-abajo"><div class="centro dos cabeza"><h2>Mueve el telescopio</h2><p>Los cuatro puntos que más brillan esconden algo. Pásales el lente por encima.</p></div></div>
+  <div id="campo"><div id="puntos"></div><div id="lente"></div><div id="aro"></div></div>
+  <div class="banda ficha"><div class="centro dos"><div class="botones" id="objetos"></div><p id="que" aria-live="polite"></p></div></div>
+</section>
+
+<!-- La noche hora por hora -->
+<section id="noche" aria-label="La noche, hora por hora"><div id="escena">
+  <div id="tomas"><img src="img/tarde.jpg" alt=""><img src="img/azul.jpg" alt=""><img src="img/noche.jpg" alt=""><img src="img/alba.jpg" alt=""></div>
+  <div id="relato"><div class="hora"></div><h2></h2><p></p></div>
+  <div id="horas"></div>
+</div></section>
+
+<!-- Calendario de lunas -->
+<section class="banda" id="reservar"><div class="centro">
+  <h2>Elige tu noche por la luna</h2>
+  <div class="rejilla">
+    <div id="lunas" role="group" aria-label="Próximas 28 noches"></div>
+    <div id="elegida"><div id="granluna"></div><div><div aria-live="polite"><h3></h3><p></p></div><button type="button" id="quiero">Quiero esta noche</button><p id="ok" aria-live="polite"></p></div></div>
+  </div>
+</div></section>
+
+<footer><div class="centro"><span>Cardón es una marca inventada: esta página es una demostración de diseño y desarrollo web, con imágenes creadas en 3D.</span><span>Hecha por Lorena Dev</span></div></footer>
+
+<script src="app.js"></script>
+</body>
+</html>
