@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cardón, noches de estrellas</title>
+<meta name="claude:search" content="Página web de demostración para una experiencia de observación de estrellas en el desierto de la Tatacoa. Se arrastra una línea para pasar del día a la noche, se comparan constelaciones con y sin líneas, se busca planetas con un telescopio y se elige una noche según la luna. Estilo afiche de viaje ilustrado, colores tierra y violeta. También: landing page, comparador antes y después, before/after slider.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Passion+One:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--noche:#15112f;--noche2:#231a4d;--claro:#f4efff;--suave:#c3b8e6;--rojo:#ff5747;--sol:#ffd58a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--noche);color:var(--claro);font:17px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.titulo{font-family:"Passion One",Impact,sans-serif;font-weight:700;line-height:.92;margin:0;text-wrap:balance}
+h2{font-size:clamp(40px,6.4vw,80px)}
+p{margin:0;max-width:60ch}
+.banda{padding:clamp(56px,8vw,112px) max(5vw,18px)}
+.centro{max-width:1240px;margin-inline:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--rojo);outline-offset:3px}
+.solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.dia{--s1:#45adbd;--s2:#fbe3a8;--m1:#eda574;--m2:#de7a48;--h:#d2562b;--hs:#a63a20;--g:#e58145;--gs:#8c2d1e;--c:#22593f;--cl:#6fa35c;--est:0;--sol-o:1;--lamp:0;--carpa:#fff3d6;--carpa2:#e2b98a}
+.noc{--s1:#100c2c;--s2:#5a3687;--m1:#432c72;--m2:#35225f;--h:#2d1c53;--hs:#1e123d;--g:#24164a;--gs:#140b2e;--c:#0d0822;--cl:#3b2a70;--est:1;--sol-o:0;--lamp:1;--carpa:#ff6a52;--carpa2:#b52f3b}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:20;background:var(--noche);padding:0 max(5vw,18px)}
+nav div{display:flex;align-items:center;justify-content:space-between;gap:20px;height:60px}
+nav a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+nav .logo{font:700 30px/1 "Passion One",Impact,sans-serif;gap:9px}
+nav span{display:flex;gap:clamp(14px,2.4vw,32px)}
+nav span a:hover{text-decoration:underline;text-underline-offset:5px}
+nav .ir{background:var(--rojo);color:#2a0710;font-weight:600;padding:0 18px;border-radius:99px}
+@media(max-width:640px){nav span a:not(.ir){display:none}}
+
+/* ===== COMPARADOR: dos capas encimadas, la de arriba se recorta con --p ===== */
+.comparador{--p:97%;position:relative;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:col-resize}
+.comparador .capa{position:absolute;inset:0}
+.comparador .encima{clip-path:inset(0 0 0 var(--p))}
+.comparador svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.manija{position:absolute;inset:0 auto 0 var(--p);width:4px;margin-left:-2px;background:#fff;z-index:3}
+.manija i{position:absolute;top:62%;left:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:transform .2s}
+.manija i svg{position:static;width:30px;height:30px}
+.manija:focus-visible{outline:none}.manija:focus-visible i{outline:4px solid var(--rojo);outline-offset:3px}
+.arrastrando .manija i{transform:scale(.86)}
+.entrando .encima{transition:clip-path 1.3s cubic-bezier(.6,0,.2,1)}
+.entrando .manija{transition:left 1.3s cubic-bezier(.6,0,.2,1)}
+
+#inicio{height:calc(100svh - 60px);min-height:520px;max-height:980px}
+#inicio .titulo{position:absolute;top:clamp(34px,9vh,96px);font-size:clamp(40px,10.4vw,164px)}
+#inicio .dia .titulo{left:max(5vw,18px);color:#2b0f2c}
+#inicio .noc .titulo{right:max(5vw,18px);text-align:right;color:#fff}
+</style>
+<nav><div class="centro">
+  <a class="logo" href="#inicio"><svg width="22" height="30" viewBox="0 0 22 30" fill="none" stroke="#ff5747" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M11 27V4M11 20H3.5V11M11 16H18.500V8"/></svg>Cardón</a>
+  <span><a href="#cielo">El cielo</a><a href="#telescopio">Telescopio</a><a href="#noche">La noche</a><a class="ir" href="#reservar">Elegir noche</a></span>
+</div></nav>
+
+<h1 class="solo-lector">Cardón: de día, desierto; de noche, cielo</h1>
+<div class="comparador" id="inicio">
+  <div class="capa dia"><svg class="paisaje" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div class="titulo" aria-hidden="true">De día,<br>desierto.</div></div>
+  <div class="capa encima noc"><svg class="paisaje" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><div class="titulo" aria-hidden="true">De noche,<br>cielo.</div></div>
+  <div class="manija" data-nombre="Pasar del día a la noche"></div>
+</div>
+
+<style>
+#intro{background:var(--rojo);color:#2a0710}
+#intro .centro{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(20px,5vw,80px);align-items:end}
+#intro p{font-size:clamp(17px,1.6vw,20px)}
+@media(max-width:760px){#intro .centro{grid-template-columns:1fr}}
+</style>
+<section class="banda" id="intro"><div class="centro">
+  <h2>Una noche entera mirando para arriba</h2>
+  <p>Te llevamos al desierto de la Tatacoa, en el Huila, con guía, telescopio y carpa. Está tan cerca de la línea del ecuador que desde aquí se alcanzan a ver casi todas las constelaciones, las del norte y las del sur.</p>
+</div></section>
+
+<style>
+#cielo .cabeza{display:grid;grid-template-columns:1.25fr 1fr;gap:18px clamp(20px,5vw,80px);align-items:end;margin-bottom:32px}
+#cielo p{color:var(--suave)}
+#mapa{height:clamp(440px,60vw,680px);border-radius:22px;background:#0d0a24}
+#mapa .encima{background:#2b1c5c}
+#mapa .etq{position:absolute;bottom:18px;font-weight:600;font-size:15px;padding:6px 14px;border-radius:99px;background:#fff;color:#15112f}
+.botones{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.botones button{min-height:48px;padding:0 22px;border-radius:99px;border:2px solid #6a57ad;background:none;font-weight:600}
+.botones button:hover{border-color:#fff}
+.botones [aria-pressed=true]{background:#fff;border-color:#fff;color:#15112f}
+@media(max-width:760px){#cielo .cabeza{grid-template-columns:1fr}}
+</style>
+<section class="banda" id="cielo"><div class="centro">
+  <div class="cabeza"><h2>Lo que ves y lo que hay</h2><p id="dato" aria-live="polite"></p></div>
+  <div class="comparador" id="mapa">
+    <div class="capa"><svg aria-hidden="true"></svg><span class="etq" style="left:18px">A simple vista</span></div>
+    <div class="capa encima"><svg aria-hidden="true"></svg><span class="etq" style="right:18px">Con el guía</span></div>
+    <div class="manija" data-nombre="Mostrar las líneas de la constelación"></div>
+  </div>
+  <div class="botones" id="cuales"></div>
+</div></section>
+
+<style>
+#telescopio{background:var(--noche2);padding-bottom:0}
+#telescopio .cabeza{display:flex;flex-wrap:wrap;gap:18px 60px;align-items:end;justify-content:space-between;margin-bottom:30px}
+#telescopio .cabeza p{color:var(--suave);max-width:44ch}
+#campo{position:relative;height:clamp(460px,58vw,640px);margin-inline:calc(-1*max(5vw,18px));overflow:hidden;background:#0d0a24;cursor:none;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#campo svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lente{position:absolute;inset:0;background:#05030f;clip-path:circle(var(--r) at var(--x) var(--y))}
+#aro{position:absolute;left:var(--x);top:var(--y);width:calc(2*var(--r));height:calc(2*var(--r));transform:translate(-50%,-50%);border-radius:50%;border:9px solid #e9e2ff;outline:7px solid #3d2d78;pointer-events:none;transition:border-color .25s}
+#campo.hallado #aro{border-color:var(--rojo)}
+#campo.viaja #lente{transition:clip-path .8s cubic-bezier(.5,0,.2,1)}
+#campo.viaja #aro{transition:left .8s cubic-bezier(.5,0,.2,1),top .8s cubic-bezier(.5,0,.2,1)}
+#ficha{display:grid;grid-template-columns:auto 1fr;gap:16px clamp(20px,4vw,60px);align-items:center;padding:26px 0 40px;min-height:150px}
+#ficha .botones{margin:0}
+#ficha b{font:700 30px/1 "Passion One",Impact,sans-serif;display:block;margin-bottom:4px}
+#objetos .si::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--rojo);margin-right:9px}
+@media(max-width:900px){#ficha{grid-template-columns:1fr}}
+</style>
+<section class="banda" id="telescopio"><div class="centro">
+  <div class="cabeza"><h2>Mueve el telescopio</h2><p>Los cuatro puntos que más brillan esconden algo. Pásales el lente por encima.</p></div>
+  <div id="campo"><svg id="ojo" aria-hidden="true"></svg><div id="lente"><svg id="zoom" aria-hidden="true"></svg></div><div id="aro"></div></div>
+  <div id="ficha"><div class="botones" id="objetos"></div><p id="que" aria-live="polite"></p></div>
+</div></section>
+
+<style>
+#noche{height:420vh;position:relative}
+#escena{position:sticky;top:60px;height:calc(100svh - 60px);min-height:480px;overflow:hidden}
+#escena>svg{position:absolute;inset:0;width:100%;height:100%}
+#relato{position:absolute;top:clamp(26px,7vh,80px);left:max(5vw,18px);right:max(5vw,18px);color:#fff}
+#relato .hora{font:700 clamp(84px,17vw,230px)/.8 "Passion One",Impact,sans-serif;font-variant-numeric:tabular-nums}
+#relato h2{font-size:clamp(30px,4vw,54px);margin:16px 0 8px}
+#relato p{font-size:18px;max-width:42ch}
+#horas{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:repeat(5,1fr);background:#15112f;padding:0 max(5vw,18px)}
+#horas button{background:none;border:0;border-top:5px solid #493889;min-height:58px;padding:6px 0;text-align:left;font-weight:600;color:var(--suave)}
+#horas [aria-current=true]{border-color:var(--rojo);color:#fff}
+@media(max-width:640px){#horas button{font-size:0}#horas [aria-current=true]{font-size:15px;white-space:nowrap}#horas button:last-child{text-align:right;direction:rtl}}
+#escena.claro #relato{color:#2b0f2c}
+</style>
+<section id="noche" aria-label="La noche, hora por hora"><div id="escena">
+  <svg class="paisaje" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div id="relato"><div class="hora"></div><h2></h2><p></p></div>
+  <div id="horas"></div>
+</div></section>
+
+<style>
+#reservar .rejilla{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(28px,5vw,80px);margin-top:36px;align-items:start}
+#lunas{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+#lunas button{border:0;border-radius:14px;background:var(--noche2);padding:12px 4px 9px;display:grid;justify-items:center;gap:7px;font-size:14px;line-height:1.2}
+#lunas button:hover{background:#352969}
+#lunas [aria-pressed=true]{background:#fff;color:#15112f;font-weight:600}
+#lunas svg{width:36px;height:36px}
+#elegida{background:var(--rojo);color:#2a0710;border-radius:22px;padding:clamp(24px,3vw,40px);position:sticky;top:84px}
+#elegida svg{width:min(190px,50%);display:block;margin-bottom:22px}
+#elegida h3{font:700 clamp(32px,3.6vw,46px)/.95 "Passion One",Impact,sans-serif;margin:0 0 10px}
+#elegida button{margin-top:22px;width:100%;min-height:54px;border:0;border-radius:99px;background:#2a0710;color:#fff;font-weight:600}
+#ok{margin-top:14px;font-weight:600}
+@media(max-width:820px){#reservar .rejilla{grid-template-columns:1fr}#elegida{position:static}}
+footer{background:#0d0a24;color:var(--suave);padding:34px max(5vw,18px)}
+footer div{display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between}
+</style>
+<section class="banda" id="reservar"><div class="centro">
+  <h2>Elige tu noche por la luna</h2>
+  <div class="rejilla">
+    <div id="lunas" role="group" aria-label="Próximas 28 noches"></div>
+    <div id="elegida"><div id="granluna"></div><div aria-live="polite"><h3></h3><p></p></div><button type="button" id="quiero">Quiero esta noche</button><p id="ok" aria-live="polite"></p></div>
+  </div>
+</div></section>
+<footer><div class="centro"><span>Cardón es una marca inventada: esta página es una demostración de diseño y desarrollo web.</span><span>Hecha por Lorena Dev</span></div></footer>
+
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s), $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const azar=s=>()=>{s=(s*16807)%2147483647;return s/2147483647};
+const limita=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- Paisaje: un solo dibujo; los colores salen de variables CSS ---------- */
+let serie=0;
+function paisaje(){
+  const id='p'+(serie++), r=azar(77);
+  const estrellas=Array.from({length:330},()=>{const x=r()*1600,y=r()*660,g=r();return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(g>.95?3.4:g>.75?2:1.2)}" opacity="${(.45+r()*.55).toFixed(2)}"/>`}).join('');
+  const via=Array.from({length:420},()=>{const t=r(),d=(r()+r()+r()-1.5)*150;const x=870+t*560+d*.75,y=700-t*760+d*.6;return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(.8+r()*1.5).toFixed(1)}" opacity="${(.4+r()*.6).toFixed(2)}"/>`}).join('');
+  /* cerro con surcos, como los de la Tatacoa */
+  const cerro=(x,base,w,h,n)=>{
+    let s=`<path d="M${x-w} ${base}C${x-w*.62} ${base-h*.2} ${x-w*.42} ${base-h*.96} ${x-w*.16} ${base-h}Q${x} ${base-h*1.05} ${x+w*.18} ${base-h*.97}C${x+w*.44} ${base-h*.9} ${x+w*.6} ${base-h*.22} ${x+w} ${base}Z" fill="var(--h)"/>`;
+    for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,a=x+u*w*.2,b=x+u*w*.86,g=w/n*.62,top=base-h*(.93-Math.abs(u)*.12);
+      s+=`<path d="M${a} ${top}C${a+(b-a)*.35} ${base-h*.55} ${b-g*.2} ${base-h*.3} ${b} ${base}H${b+g}C${b+g*.5} ${base-h*.3} ${a+(b-a)*.35+g*.5} ${base-h*.55} ${a} ${top}Z" fill="var(--hs)"/>`}
+    return s};
+  const cactus=(x,y,k)=>{const d=`M0 0V-250M0 -90H-52V-172M0 -128H50V-214`;
+    return `<g transform="translate(${x} ${y}) scale(${k})" fill="none" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="70" cy="4" rx="120" ry="10" fill="var(--gs)" stroke="none" opacity=".55"/><path d="${d}" stroke="var(--c)" stroke-width="38"/><path d="M-10 -8V-248M-62 -100V-170M40 -138V-212" stroke="var(--cl)" stroke-width="6"/><path d="M4 -4V-250M-46 -98V-170M56 -138V-212" stroke="var(--cl)" stroke-width="3" opacity=".6"/></g>`};
+  return `<defs><linearGradient id="${id}" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset=".78" style="stop-color:var(--s2)"/></linearGradient>
+  <radialGradient id="${id}v"><stop stop-color="#c79af0" stop-opacity=".5"/><stop offset="1" stop-color="#c79af0" stop-opacity="0"/></radialGradient>
+  <radialGradient id="${id}l"><stop stop-color="#ff5747" stop-opacity=".75"/><stop offset="1" stop-color="#ff5747" stop-opacity="0"/></radialGradient></defs>
+  <rect width="1600" height="900" fill="url(#${id})"/>
+  <g fill="#fff" style="opacity:var(--est)"><ellipse cx="1150" cy="320" rx="560" ry="135" transform="rotate(-54 1150 320)" fill="url(#${id}v)"/>${estrellas}${via}</g>
+  <circle class="sol" cx="600" cy="556" r="92" fill="#fff6d2" style="opacity:var(--sol-o)"/>
+  <circle class="lunita" cx="-200" cy="0" r="46" fill="#fdf6e3"/>
+  <path d="M0 610L120 590 210 540H420L500 585 640 600 760 556H1010L1090 596 1230 600 1330 548H1510L1600 580V900H0Z" fill="var(--m1)"/>
+  <path d="M0 650C160 600 260 640 400 628S640 660 800 634 1060 610 1200 640 1450 610 1600 640V900H0Z" fill="var(--m2)"/>
+  ${cerro(210,730,330,190,7)}${cerro(1390,735,340,215,8)}${cerro(560,720,200,96,5)}${cerro(1080,722,190,84,5)}
+  <path d="M0 716C240 690 420 730 700 714S1200 700 1600 722V900H0Z" fill="var(--g)"/>
+  <path d="M0 800C260 770 520 822 820 806S1340 784 1600 812V900H0Z" fill="var(--gs)" opacity=".45"/>
+  <path d="M0 862C300 838 620 880 900 866S1400 848 1600 866V900H0Z" fill="var(--gs)"/>
+  ${cactus(1240,752,.62)}${cactus(420,760,.7)}${cactus(1500,850,1.35)}${cactus(110,850,1.5)}${cactus(655,812,1)}
+  <ellipse cx="1000" cy="775" rx="260" ry="110" fill="url(#${id}l)" style="opacity:var(--lamp)"/>
+  <ellipse cx="1030" cy="800" rx="135" ry="11" fill="var(--gs)" opacity=".6"/>
+  <path d="M915 800L1005 688 1100 800Z" fill="var(--carpa)"/><path d="M1005 688L1100 800 1140 786Z" fill="var(--carpa2)"/><path d="M982 800L1005 712 1030 800Z" fill="var(--gs)"/>
+  <g stroke="var(--c)" stroke-linecap="round" fill="none"><path d="M842 752L818 822M842 752L868 822M842 752V818" stroke-width="6"/><path d="M806 772L880 716" stroke-width="20" stroke-linecap="butt"/><path d="M876 719L892 707" stroke-width="28" stroke-linecap="butt"/><path d="M808 771L796 780" stroke-width="10"/></g>
+  <g fill="var(--c)"><circle cx="776" cy="762" r="13"/><path d="M757 826L761 788Q764 775 777 776 790 778 790 792L795 826Z"/></g>`;
+}
+$$('.paisaje').forEach(s=>s.innerHTML=paisaje());
+
+/* ---------- Comparador: --p es el único número que manda ---------- */
+function comparador(caja){
+  const m=$('.manija',caja); let activo=false,reloj;
+  m.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#15112f" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg></i>';
+  Object.entries({role:'slider',tabindex:0,'aria-label':m.dataset.nombre,'aria-valuemin':3,'aria-valuemax':97}).forEach(a=>m.setAttribute(...a));
+  let p=97;
+  const pon=v=>{p=limita(v,3,97);caja.style.setProperty('--p',p+'%');m.setAttribute('aria-valuenow',Math.round(p))};
+  const para=()=>{clearTimeout(reloj);caja.classList.remove('entrando')};
+  const sigue=e=>{const b=caja.getBoundingClientRect();pon((e.clientX-b.left)*100/b.width)};
+  caja.addEventListener('pointerdown',e=>{if(e.button)return;para();activo=true;caja.classList.add('arrastrando');caja.setPointerCapture(e.pointerId);sigue(e)});
+  caja.addEventListener('pointermove',e=>{if(activo)sigue(e)});
+  for(const n of ['pointerup','pointercancel'])caja.addEventListener(n,()=>{activo=false;caja.classList.remove('arrastrando')});
+  m.addEventListener('keydown',e=>{const d={ArrowLeft:-5,ArrowDown:-5,ArrowRight:5,ArrowUp:5}[e.key];if(d){e.preventDefault();para();pon(p+d)}});
+  const entra=()=>{para();if(quieto)return pon(50);pon(97);caja.offsetWidth;reloj=setTimeout(()=>{caja.classList.add('entrando');pon(50);reloj=setTimeout(para,1350)},350)};
+  pon(97);
+  const vista=new IntersectionObserver(v=>{if(v[0].isIntersecting){vista.disconnect();entra()}},{threshold:.35});
+  vista.observe(caja);
+  return entra;
+}
+comparador($('#inicio'));
+
+/* ---------- Constelaciones con posiciones reales: [ascensión recta en horas, declinación, magnitud, nombre, lado del texto x, y] ---------- */
+const cielos=[
+ {n:'Escorpión',t:'De junio a septiembre, Escorpión cruza el cielo con la cola completa. Su corazón rojo es Antares.',
+  e:[[16.005,-22.62,2.3],[16.09,-19.81,2.6],[15.98,-26.11,2.9],[16.353,-25.59,2.9],[16.49,-26.43,1,'Antares',1,1],[16.598,-28.22,2.8],[16.836,-34.29,2.3],[16.864,-38.05,3],[16.91,-42.36,3.6],[17.203,-43.24,3.3],[17.622,-43,1.9,'Sargas',1,1],[17.793,-40.13,3],[17.708,-39.03,2.4],[17.56,-37.1,1.6,'Shaula',1,-1]],
+  l:[[1,0],[0,2],[0,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13]]},
+ {n:'Orión',t:'De diciembre a marzo manda Orión. Las tres del centro son el cinturón, las mismas que muchos llaman las Tres Marías.',
+  e:[[5.919,7.41,.5,'Betelgeuse',-1,-1],[5.419,6.35,1.6,'Bellatrix',1,-1],[5.533,-.3,2.2],[5.604,-1.2,1.7],[5.679,-1.94,1.8],[5.242,-8.2,.1,'Rigel',1,1],[5.796,-9.67,2.1,'Saiph',-1,1],[5.585,9.93,3.4]],
+  l:[[7,0],[7,1],[0,1],[0,4],[1,2],[2,3],[3,4],[2,5],[4,6],[5,6]]},
+ {n:'Cruz del Sur',t:'De abril a julio aparece la Cruz del Sur. Su palo largo señala hacia el polo sur del cielo, y por eso guio a tantos navegantes.',
+  e:[[12.443,-63.1,.8,'Acrux',1,1],[12.795,-59.69,1.3,'Mimosa',-1,1],[12.519,-57.11,1.6,'Gacrux',1,-1],[12.252,-58.75,2.8]],
+  l:[[0,2],[1,3]]}];
+let cual=0; const mapa=$('#mapa'),[sA,sB]=$$('.capa>svg',mapa);
+function dibujaCielo(){
+  const c=cielos[cual],W=mapa.clientWidth,H=mapa.clientHeight,d0=c.e.reduce((s,e)=>s+e[1],0)/c.e.length*Math.PI/180;
+  const P=c.e.map(e=>[-e[0]*15*Math.cos(d0),-e[1]]),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min(W*(W<500?.42:.66)/(x1-x0),(H-170)/(y1-y0));
+  const Q=P.map(p=>[W/2+(p[0]-(x0+x1)/2)*k,H/2-14+(p[1]-(y0+y1)/2)*k]);
+  const r=azar(31+cual*9),polvo=Array.from({length:Math.round(W*H/2600)},()=>`<circle cx="${(r()*W).toFixed(1)}" cy="${(r()*H).toFixed(1)}" r="${(.5+r()*1.1).toFixed(1)}" fill="#fff" opacity="${(.25+r()*.5).toFixed(2)}"/>`).join('');
+  const pts=Q.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="${Math.max(2.4,7.5-c.e[i][2]*1.5)}" fill="${/Antares|Betel/.test(c.e[i][3])?'#ff9a7a':'#fff'}"/>`).join('');
+  sA.innerHTML=polvo+pts;
+  sB.innerHTML=polvo+c.l.map(([a,b])=>`<path d="M${Q[a]}L${Q[b]}" stroke="#ff5747" stroke-width="4" stroke-linecap="round"/>`).join('')+pts+
+   Q.map((q,i)=>c.e[i][3]?`<text x="${q[0]+c.e[i][4]*14}" y="${q[1]+(c.e[i][5]>0?24:-10)}" text-anchor="${c.e[i][4]<0?'end':'start'}" fill="#fff" font-size="17" font-weight="600">${c.e[i][3]}</text>`:'').join('');
+  $('#dato').textContent=c.t;
+}
+$('#cuales').innerHTML=cielos.map((c,i)=>`<button type="button" aria-pressed="${!i}">${c.n}</button>`).join('');
+const entraCielo=comparador(mapa);
+$$('#cuales button').forEach((b,i)=>b.onclick=()=>{cual=i;$$('#cuales button').forEach((x,j)=>x.setAttribute('aria-pressed',i===j));dibujaCielo();entraCielo()});
+const roMapa=new ResizeObserver(dibujaCielo);roMapa.observe(mapa);
+
+/* ---------- Telescopio: el mismo recorte, pero en círculo ---------- */
+const r9=azar(12);
+const objetos=[
+ {n:'Saturno',x:.24,y:.42,c:'#ffe2a6',t:'Con un telescopio pequeño ya se le ven los anillos. Es el que más gritos saca.',
+  d:`<g transform="rotate(-18)"><ellipse rx="92" ry="26" fill="none" stroke="#c9a56a" stroke-width="15"/><ellipse rx="76" ry="20" fill="none" stroke="#f3dba6" stroke-width="7"/><circle r="46" fill="#f0c67c"/><path d="M-45 -9H45M-43 14H43" stroke="#d9a257" stroke-width="9"/><path d="M-92 0A92 26 0 0 0 92 0" fill="none" stroke="#dcbb80" stroke-width="15"/><path d="M-76 0A76 20 0 0 0 76 0" fill="none" stroke="#f8e6bb" stroke-width="7"/></g>`},
+ {n:'Pléyades',x:.6,y:.2,c:'#bcd7ff',t:'A simple vista se cuentan seis o siete estrellas. Por el lente aparecen decenas.',
+  d:[[-34,-8,8],[-6,-30,7],[20,-8,9],[52,4,7],[-18,22,7],[14,34,6],[-58,16,6]].map(s=>`<circle cx="${s[0]}" cy="${s[1]}" r="${s[2]*2.6}" fill="#5c8dff" opacity=".28"/><circle cx="${s[0]}" cy="${s[1]}" r="${s[2]}" fill="#e6f0ff"/>`).join('')+Array.from({length:34},()=>`<circle cx="${r9()*190-95}" cy="${r9()*160-80}" r="${1+r9()*1.6}" fill="#cfe0ff"/>`).join('')},
+ {n:'Júpiter',x:.82,y:.44,c:'#ffd9b8',t:'Los puntos de al lado son sus cuatro lunas grandes, las mismas que Galileo vio en 1610.',
+  d:`<circle r="44" fill="#f0cfa4"/><g fill="none"><path d="M-41 -15Q0 -9 41 -15" stroke="#b9713f" stroke-width="11"/><path d="M-41 14Q0 20 41 14" stroke="#c98554" stroke-width="9"/><path d="M-32 -29Q0 -24 32 -29" stroke="#dcae7c" stroke-width="5"/></g><ellipse cx="16" cy="19" rx="10" ry="6" fill="#c2472e"/><g fill="#fff"><circle cx="-98" cy="6" r="4"/><circle cx="-68" cy="3" r="3.500"/><circle cx="70" cy="-3" r="4"/><circle cx="104" cy="-7" r="3.500"/></g>`},
+ {n:'Nebulosa de Orión',x:.5,y:.78,c:'#ffc4d6',t:'Parece una estrella borrosa y es una nube de gas donde están naciendo estrellas, a unos 1.300 años luz.',
+  d:`<g><path d="M-86 -14C-70 -66 -14 -40 6 -62 50 -84 92 -34 84 12 76 58 30 44 4 66-34 80 -96 40 -86 -14Z" fill="#7a2f7f"/><path d="M-60 -6C-44 -42 -8 -24 14 -40 48 -52 66 -14 54 14 40 40 12 26 -8 42-36 48 -70 26 -60 -6Z" fill="#d0527f"/><path d="M-30 0C-18 -22 4 -12 20 -18 38 -14 34 12 18 14 2 16 -4 26 -18 20Z" fill="#ffc2b0"/><g fill="#fff"><circle cx="-4" cy="-2" r="4"/><circle cx="8" cy="-6" r="3.500"/><circle cx="6" cy="6" r="3"/><circle cx="16" cy="3" r="3.500"/><circle cx="-52" cy="30" r="3"/><circle cx="60" cy="-30" r="3"/></g></g>`}];
+const campo=$('#campo'),vistos=new Set();let lx=.24,ly=.42,ultimo=-1,relojV;
+$('#objetos').innerHTML=objetos.map(o=>`<button type="button">${o.n}</button>`).join('');
+const btnO=$$('#objetos button');
+function dibujaCampo(){
+  const W=campo.clientWidth,H=campo.clientHeight,r=azar(5),R=limita(W*.17,104,150),k=R/128;
+  campo.style.setProperty('--r',R+'px');
+  const P=(n,a,b)=>Array.from({length:n},()=>`<circle cx="${(r()*W).toFixed(1)}" cy="${(r()*H).toFixed(1)}" r="${(a+r()*b).toFixed(1)}" fill="#fff" opacity="${(.3+r()*.5).toFixed(2)}"/>`).join('');
+  const base=P(Math.round(W*H/2400),.5,1);
+  $('#ojo').innerHTML=base+objetos.map(o=>`<circle cx="${o.x*W}" cy="${o.y*H}" r="13" fill="${o.c}" opacity=".22"/><circle cx="${o.x*W}" cy="${o.y*H}" r="5" fill="${o.c}"/>`).join('');
+  $('#zoom').innerHTML=P(Math.round(W*H/1100),.8,1.8)+objetos.map(o=>`<g transform="translate(${o.x*W} ${o.y*H}) scale(${k})">${o.d}</g>`).join('');
+  apunta(lx,ly);
+}
+function apunta(x,y){
+  lx=limita(x,0,1);ly=limita(y,0,1);const W=campo.clientWidth,H=campo.clientHeight;
+  campo.style.setProperty('--x',lx*W+'px');campo.style.setProperty('--y',ly*H+'px');
+  const i=objetos.findIndex(o=>Math.hypot((o.x-lx)*W,(o.y-ly)*H)<62);
+  campo.classList.toggle('hallado',i>=0);
+  if(i>=0&&i!==ultimo){ultimo=i;vistos.add(i);btnO[i].classList.add('si');
+    const q=$('#que'),b=document.createElement('b');b.textContent=objetos[i].n;const f=objetos.length-vistos.size;
+    q.replaceChildren(b,objetos[i].t+(f?` Te ${f>1?'faltan '+f:'falta 1'}.`:' Ya los encontraste todos.'))}
+}
+const mueve=e=>{campo.classList.remove('viaja');const b=campo.getBoundingClientRect();apunta((e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height)};
+campo.addEventListener('pointermove',mueve);campo.addEventListener('pointerdown',mueve);
+btnO.forEach((b,i)=>b.onclick=()=>{campo.classList.add('viaja');clearTimeout(relojV);relojV=setTimeout(()=>campo.classList.remove('viaja'),850);apunta(objetos[i].x,objetos[i].y)});
+const roCampo=new ResizeObserver(dibujaCampo);roCampo.observe(campo);
+
+/* ---------- La noche hora por hora: el scroll mueve el cielo ---------- */
+const momentos=[
+ {h:18,m:0,b:'Llegada',t:'Llegas con el sol encima',p:'Armamos la carpa y subimos al filo a ver cómo la tierra roja se prende con la última luz.'},
+ {h:19,m:30,b:'Luz roja',t:'Apagamos todo menos la luz roja',p:'Tus ojos necesitan unos 20 a 30 minutos para acostumbrarse. La luz roja casi no interrumpe eso.'},
+ {h:21,m:0,b:'Telescopio',t:'Empieza la función',p:'Planetas, cúmulos y nebulosas. Cada quien mira con calma y pregunta lo que quiera.'},
+ {h:24,m:0,b:'Medianoche',t:'Café, cobija y silencio',p:'La mejor hora para acostarse en el suelo y no hacer nada más que mirar.'},
+ {h:29,m:30,b:'Amanecer',t:'El desierto vuelve a ser rojo',p:'Desayuno frente a los cerros, y de regreso con sueño y buenas fotos.'}];
+const paleta={ // de atardecer a noche y a amanecer
+ s1:['#e2643f','#33205f','#100c2c','#0c0924','#4aa9c0'],s2:['#ffcf7d','#d0586a','#5a3687','#43296f','#ffd9b0'],
+ m1:['#c95a3a','#6b356d','#432c72','#36245f','#e9a07c'],m2:['#b34430','#512a62','#35225f','#2b1b50','#d97a54'],
+ h:['#a93824','#452257','#2d1c53','#251747','#cb5a34'],hs:['#7d2520','#2f1746','#1e123d','#180e33','#9d3b26'],
+ g:['#bf5230','#3a1d50','#24164a','#1d123d','#dc7d4a'],gs:['#5d1a1e','#1f0f36','#140b2e','#100926','#842c20'],
+ c:['#2b1a2c','#160c2a','#0d0822','#0a061c','#234f3d'],cl:['#a0523c','#533072','#3b2a70','#2f215c','#74a162'],
+ carpa:['#ffd9a0','#ff6a52','#ff6a52','#e5503f','#fff0d2'],carpa2:['#cf7f52','#b52f3b','#b52f3b','#96283a','#e0b48c']};
+const num={est:[0,.45,1,1,0],lamp:[0,1,1,.8,0]};
+const escena=$('#escena'),seccion=$('#noche'),sol=$('.sol',escena),luna=$('.lunita',escena);sol.style.opacity=1;
+$('#horas').innerHTML=momentos.map(m=>`<button type="button" aria-label="${m.b}">${m.b}</button>`).join('');
+const btnH=$$('#horas button');
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mezcla=(a,b,t)=>{const x=rgb(a),y=rgb(b);return `rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*t))})`};
+let ahora=-1,pide=false;
+function anochece(){
+  pide=false;const b=seccion.getBoundingClientRect(),largo=seccion.offsetHeight-escena.offsetHeight;
+  const T=limita((60-b.top)/largo,0,1)*4,i=Math.min(3,Math.floor(T)),t=T-i;
+  for(const k in paleta)escena.style.setProperty('--'+k,mezcla(paleta[k][i],paleta[k][i+1],t));
+  for(const k in num)escena.style.setProperty('--'+k,num[k][i]+(num[k][i+1]-num[k][i])*t);
+  sol.setAttribute('cy',T<2?560+T*130:850-Math.max(0,T-3)*325);sol.setAttribute('cx',T<2?600:1130);
+  const a=limita((T-.7)/2.7,0,1);luna.setAttribute('cx',1240-a*330);luna.setAttribute('cy',650-Math.sin(a*Math.PI)*205);luna.style.opacity=T>.6&&T<3.5?1:0;
+  const mi=momentos.map(m=>m.h*60+m.m),min=Math.round((mi[i]+(mi[i+1]-mi[i])*t)/5)*5;
+  $('.hora').textContent=String(Math.floor(min/60)%24).padStart(2,'0')+':'+String(min%60).padStart(2,'0');
+  escena.classList.toggle('claro',T>3.6||T<.45);
+  const n=Math.round(T);if(n!==ahora){ahora=n;$('#relato h2').textContent=momentos[n].t;$('#relato p').textContent=momentos[n].p;btnH.forEach((x,j)=>x.setAttribute('aria-current',j===n))}
+}
+const avisa=()=>{if(!pide){pide=true;requestAnimationFrame(anochece)}};
+addEventListener('scroll',avisa,{passive:true});addEventListener('resize',avisa);anochece();
+btnH.forEach((b,i)=>b.onclick=()=>scrollTo({top:seccion.offsetTop-60+(seccion.offsetHeight-escena.offsetHeight)*i/4,behavior:quieto?'auto':'smooth'}));
+
+/* ---------- Lunas reales de las próximas 28 noches ---------- */
+const hoy=new Date(),mes=29.530588853,nueva=Date.UTC(2000,0,6,18,14);
+const noches=Array.from({length:28},(_,i)=>{const f=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+i,21);
+  const e=(((f-nueva)/864e5)%mes+mes)%mes/mes;return{f,e,l:(1-Math.cos(2*Math.PI*e))/2}});
+const dibujaLuna=(e,o,c)=>{const k=Math.cos(2*Math.PI*e)*48,crece=e<.5; // media cara iluminada + terminador
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="${o}"/><path d="M50 2A48 48 0 0 ${crece?1:0} 50 98A${Math.abs(k)} 48 0 0 ${crece===(k>0)?0:1} 50 2Z" fill="${c}"/></svg>`};
+const corto=f=>f.toLocaleDateString('es-CO',{day:'numeric',month:'short'}).replace(' de ',' ').replace('.',''),largoF=f=>f.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
+$('#lunas').innerHTML=noches.map(n=>`<button type="button" aria-label="${largoF(n.f)}, luna al ${Math.round(n.l*100)} %">${dibujaLuna(n.e,'#6a57ad','#fff0c9')}${corto(n.f)}</button>`).join('');
+const btnL=$$('#lunas button');let sel=0;
+function elige(i){sel=i;const n=noches[i],pc=Math.round(n.l*100);btnL.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+  $('#granluna').innerHTML=dibujaLuna(n.e,'#8f1f2a','#fff0c9');const d=largoF(n.f);$('#elegida h3').textContent=d[0].toUpperCase()+d.slice(1);
+  $('#elegida p').textContent=`Luna iluminada al ${pc} %. `+(pc<25?'Noche oscura, la mejor para ver la Vía Láctea y las nebulosas.':pc<70?'Buena para mirar cráteres: la sombra los marca. También se ven planetas y estrellas brillantes.':'Mucha luz: se camina sin linterna y se ven los planetas, pero la Vía Láctea se pierde.');
+  $('#ok').textContent=''}
+btnL.forEach((b,i)=>b.onclick=()=>elige(i));
+elige(noches.reduce((m,n,i)=>n.l<noches[m].l?i:m,0));
+$('#quiero').onclick=()=>{$('#ok').textContent='Apartada para el '+largoF(noches[sel].f)+'. (Demostración: aquí se conecta el WhatsApp o el pago del negocio.)'};
+}
+</script>
+</body>
+</html>
